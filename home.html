@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tap to Change Time</title>
+  <style>
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #007BFF; color: #fff; padding: 12px 20px;
+    }
+    
+    #dateTimeDisplay {
+      font-size: 1rem;
+      padding: 6px 12px;
+      border: 2px solid #fff; border-radius: 10px; cursor: pointer;
+      user-select: none; transition: background .2s;
+    }
+    #dateTimeDisplay:hover { background: rgba(255,255,255,.15); }
+
+    /* Keep the input focusable & programmatically openable, but invisible/offscreen */
+    #dateTimePicker {
+      position: absolute;
+      left: -10000px; top: auto;
+      width: 1px; height: 1px;
+      opacity: 0;
+    }
+
+    .app-box {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 20px;
+}
+
+.box {
+  background-color: antiquewhite;
+  padding: 20px;
+  width: 250px;
+  height: 250px;
+  display: flex;              /* make it a flex container */
+  flex-direction: column;     /* stack children top to bottom */
+  justify-content: space-between; /* pushes link to top, image to bottom */
+  align-items: center;        /* center horizontally */
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  text-align: center;
+  transition: transform 0.3s ease;
+}
+
+.box img {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  margin: 0;   /* remove that big margin */
+}
+
+.box:hover {
+  transform: scale(1.05); /* Zooms each box when hovered */
+}
+
+.box a {
+  color: black;
+  text-decoration: none;
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+
+  </style>
+</head>
+<body>
+  <nav>
+    <ul class="nav-links">
+        <h1>Try out the apps 😊</h1>
+      
+    </ul>
+
+    <div class="nav-right">
+      <div id="dateTimeDisplay" title="Tap to change time"></div>
+      <input type="datetime-local" id="dateTimePicker" />
+    </div>
+  </nav>
+
+ <div class="app-box">
+  <div class="box">
+  <a href="index.php">Calculator <img src="th.jpeg"></a>
+ 
+</div>
+
+<div class="box">
+  <a href="to.do.html">To-Do List <img src="OIP.webp"></a>
+  
+</div>
+ 
+<div class="box">
+  <a href="counterapp.html">Counter App <img src="183.png"></a>
+ 
+</div>
+</div>
+
+  <script>
+  
+  const display = document.getElementById("dateTimeDisplay");
+
+  function updateClock() {
+    const now = new Date();
+
+    // Format time and date separately
+    const time = now.toLocaleTimeString();
+    const date = now.toLocaleDateString();
+
+    // Put time above and date below
+    display.innerHTML = time + "<br>" + date;
+  }
+
+  // Update every second
+  setInterval(updateClock, 1000);
+  updateClock(); // run immediately when page loads
+
+
+  </script>
+</body>
+</html>

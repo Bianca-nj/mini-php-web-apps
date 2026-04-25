@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do Planner</title>
+  <style>
+    :root {
+  --bg-color: #f5f5f5;
+  --text-color: #222;
+  --card-bg: #fff;
+  --accent: #0078d7;
+}
+
+body.dark {
+  --bg-color: #1e1e1e;
+  --text-color: #ddd;
+  --card-bg: #2c2c2c;
+  --accent: #4fa3ff;
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Segoe UI", sans-serif;
+  margin: 0;
+  transition: 0.3s;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 2rem;
+  background: var(--accent);
+  color: white;
+}
+.nav-btn {
+  background: #ff9800;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.nav-btn:hover {
+  background: #e68900;
+}
+
+#theme-toggle {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: white;
+}
+
+main {
+  max-width: 600px;
+  margin: 2rem auto;
+  padding: 1rem;
+}
+
+form {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+input, button {
+  padding: 0.6rem;
+  font-size: 1rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.date-group {
+  background: var(--card-bg);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.date-group h3 {
+  margin: 0 0 0.5rem 0;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 0.3rem;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.4rem 0;
+}
+
+.task.done span {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+.task input[type="checkbox"] {
+  margin-right: 0.5rem;
+  transform: scale(1.3);
+}
+
+.task button {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: crimson;
+}
+
+  </style>
+</head>
+<body>
+  <nav class="topbar">
+    <a href="home.html" class="nav-btn">🏠 Home</a>
+    <h1>🗓 To-Do Planner</h1>
+    <button id="theme-toggle">🌙</button>
+  </nav>
+
+  <main>
+    <form id="taskForm">
+      <input type="text" id="task" placeholder="Enter your task..." required />
+      <input type="date" id="task_date" required />
+      <button type="submit">Add Task</button>
+    </form>
+
+    <section id="taskList"></section>
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+  loadTasks();
+
+  const form = document.getElementById("taskForm");
+  const themeToggle = document.getElementById("theme-toggle");
+
+  // Add task
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const task = document.getElementById("task").value;
+    const task_date = document.getElementById("task_date").value;
+
+    await fetch("api.php", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: `task=${encodeURIComponent(task)}&task_date=${task_date}`
+    });
+
+    form.reset();
+    loadTasks();
+  });
+
+  // Theme toggle
+  themeToggle.addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+    const mode = document.body.classList.contains("dark") ? "dark" : "light";
+    localStorage.setItem("theme", mode);
+    themeToggle.textContent = mode === "dark" ? "☀️" : "🌙";
+  });
+
+  if (localStorage.getItem("theme") === "dark") {
+    document.body.classList.add("dark");
+    themeToggle.textContent = "☀️";
+  }
+});
+
+async function loadTasks() {
+  const res = await fetch("api.php");
+  const tasks = await res.json();
+  const taskList = document.getElementById("taskList");
+
+  if (tasks.length === 0) {
+    taskList.innerHTML = "<p>No tasks yet. Add one!</p>";
+    return;
+  }
+
+  const grouped = tasks.reduce((acc, t) => {
+    (acc[t.task_date] = acc[t.task_date] || []).push(t);
+    return acc;
+  }, {});
+
+  taskList.innerHTML = Object.entries(grouped)
+    .map(([date, list]) => `
+      <div class="date-group">
+        <h3>${date}</h3>
+        ${list.map(t => `
+          <div class="task ${t.done == 1 ? 'done' : ''}">
+            <div>
+              <input type="checkbox" ${t.done == 1 ? 'checked' : ''} onchange="markDone(${t.id}, this)">
+              <span>${t.task}</span>
+            </div>
+            <button onclick="deleteTask(${t.id})">🗑</button>
+          </div>
+        `).join('')}
+      </div>
+    `).join('');
+}
+
+async function deleteTask(id) {
+  await fetch(`api.php?id=${id}`);
+  loadTasks();
+}
+
+async function markDone(id, checkbox) {
+  const done = checkbox.checked ? 1 : 0;
+  await fetch(`api.php?id=${id}&done=${done}`);
+  loadTasks();
+}
+
+  </script>
+</body>

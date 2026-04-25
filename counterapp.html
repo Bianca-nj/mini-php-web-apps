@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter App</title>
+    <style>
+.navbar {
+  background: #333;
+  padding: 10px 20px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.nav-btn {
+  background: #ff9800;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.nav-btn:hover {
+  background: #e68900;
+}
+
+.title {
+  margin: 20px;
+  font-size: 2rem;
+  color: #333;
+}
+
+#resetBtn{
+     position: fixed;
+    bottom: 20px;
+    right: 20px;
+    width: 60px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+}
+
+.container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 13%;
+    border: 2px solid black;
+    border-radius:  8px;
+   border-width: 5px;
+    background-color: bisque;
+    
+}
+
+#number{
+    padding: 20px;
+    width: 30%;
+}
+
+#resetBt, #increaseBtn, #decreaseBtn{
+    width: 70px;
+    height: 50px;
+    border-radius: 50%;
+    border: none;
+    color: black;
+    
+}
+
+.button{
+    margin-top: 10px;}
+
+</style>
+</head>
+<body>
+    <nav class="navbar">
+    <a href="home.html" class="nav-btn">🏠 Home</a>
+  </nav>
+        
+
+    <div class="container">
+         <h1 class="title">COUNTER APP</h1>
+    <input type="text" id="number" placeholder="Enter a number"/>
+    <div class="button">
+    <button id="increaseBtn">Increase</button>
+    <button id="resetBt">Reset</button>
+    <button id="decreaseBtn">Decrease</button>
+    </div>
+        </div>
+    <script>
+        const number = document.getElementById ('number');
+        const increase = document.getElementById ('increaseBtn');
+        const reset = document.getElementById ('resetBt');
+        const decrease = document.getElementById ('decreaseBtn');
+
+        increase.addEventListener('click', () => {
+            let current = parseInt(number.value);
+            number.value = current + 1;
+        });
+
+        reset.addEventListener('click', () => {
+            let current = parseInt(number.value);
+            number.value = '';
+        });
+
+         decrease.addEventListener('click', () => {
+            let current = parseInt(number.value);
+            number.value = current - 1;
+        });
+    </script>
+</body>
+</html>
